@@ -133,5 +133,5 @@ See `doc/NEWS` and `doc/ChangeLog` for the full history of the original Unix/SDL
 - **Andrey Vasilkin** — ArcaOS/OS2 SDL1 port
 - **Martin Iturbide** — ArcaOS/OS2 SDL2 port
 
-##Links
+## Links
 - https://github.com/OS2World/GAME-SDL-ACTION-Amphetamine
