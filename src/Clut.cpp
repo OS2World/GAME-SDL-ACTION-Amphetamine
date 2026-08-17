@@ -131,7 +131,7 @@ short	WeightenedRandom(short anz)
 void	CClutManager::LoadPalette(RGBcolor *pal)
 // Writing the palette from the AmpGraf.gif file into the color manager
 {
-	short	j, k;
+	short	j __attribute__((unused)), k __attribute__((unused));
 
 	for (short n = 0; n < 256; n ++) {
 		palette[n].red = pal[n].red;
@@ -149,9 +149,9 @@ void	CClutManager::BuildLuminosityTable()
 // Builds the luminosity and the color tables
 {
 	unsigned char	color;
-	short	j, k;
+	short	j __attribute__((unused)), k __attribute__((unused));
 	FILE	*fClut = fopen(gSystem->QualifyDataDir(gConst->kFileCluts), "rb");   // by LL
-	short	index, index2;
+	short	index __attribute__((unused)), index2 __attribute__((unused));
 	short	mode = 0;
 
 	if (!fClut) {
@@ -257,8 +257,8 @@ void	CClutManager::BuildLuminosityTable()
 
 void	CClutManager::CalculateCoronas(unsigned char *bmp, short width)
 {
-	unsigned char	*tmp;
-	short	coronaColor;
+	unsigned char	*tmp __attribute__((unused));
+	short	coronaColor __attribute__((unused));
 	short	value;
 	unsigned char	*bitmap;
 
@@ -555,9 +555,9 @@ void	CClutManager::FadeToColor(short direction, short effect, CGraphicSurface *s
 {
 	short	fadeCounter = 0;
 	long	lastFadeTime = 0;
-	short	pitch, height;
+	short	pitch, height __attribute__((unused));
 	unsigned char	*baseAddr;
-	long	size;
+	long	size __attribute__((unused));
 	unsigned char	**table = EffectToTable(effect);
 	short	j, k;
 	short	border, step;

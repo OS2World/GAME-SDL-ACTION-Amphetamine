@@ -71,7 +71,7 @@ public:
 	short	data;
 
 	CElement(short initx, short inity, short width, short height, tLevelElement *element);
-	~CElement();
+	virtual ~CElement();
 
 	void	OnAllocate();
 	void	LinkPlatforms();

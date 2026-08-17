@@ -84,7 +84,7 @@ CPlayer::~CPlayer()
 short	CPlayer::Think()
 {
 	CElement	*element;
-	short		action;
+	short		action __attribute__((unused));
 	short		liquid;
 	double		currentSpeed;
 
@@ -225,7 +225,7 @@ void	CPlayer::PerformAction()
 
 short	CPlayer::Forces()
 {
-	short	collisionObject, collisionCode;
+	short	collisionObject, collisionCode __attribute__((unused));
 
 	CObject::Forces();
 

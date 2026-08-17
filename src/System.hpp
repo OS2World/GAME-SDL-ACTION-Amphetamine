@@ -9,7 +9,7 @@
 #include "AmpHead.hpp"
 
 extern "C" {
-#include <SDL/SDL.h>
+#include <SDL2/SDL.h>
 }
 
 #ifndef INSTALL_DIR
@@ -35,8 +35,8 @@ enum {
 	kKeyC = SDLK_c,
 	kKeyY = SDLK_y,
 	kKeyX = SDLK_x,
-	kKeyScrLock = SDLK_SCROLLOCK,
-	kKeyPrscreen = SDLK_NUMLOCK,
+	kKeyScrLock = SDLK_SCROLLLOCK,
+	kKeyPrscreen = SDLK_NUMLOCKCLEAR,
 	kKeyEscape = SDLK_ESCAPE,
 	kKeyTab = SDLK_TAB,
 	kKeyPlus = SDLK_KP_PLUS,
@@ -65,12 +65,13 @@ protected:
 	long	startTicks;
 	bool	textout;  
 	
-//"""""""""""""""" Graphics stuff 
-	tGraphicBuffer	*screenPort; 
-	SDL_Color	*palette;	
-	#ifdef _USE_LIB_XPM
-	SDL_Surface *XPM2Surface(char *pixmap);
-	#endif
+//"""""""""""""""" Graphics stuff
+	tGraphicBuffer	*screenPort;
+	SDL_Window	*sdl_window;
+	SDL_Renderer	*sdl_renderer;
+	SDL_Texture	*sdl_texture;
+	SDL_Palette	*sdl_palette;
+	SDL_Color	*palette;
   
 public:
 	RGBcolor	*palColors;
@@ -79,7 +80,7 @@ public:
 	int			workingSound;
 
 //"""""""""""""""" System Stuff
-	CSystem(char *);
+	CSystem(const char *);
 	~CSystem();
 
 	void	NewWindow(short, short, short, short);
@@ -90,21 +91,22 @@ public:
 	tGraphicBuffer	*AllocateBuffer(short rx, short ry);
 	void	DisposeBuffer(tGraphicBuffer *);
 	void	DisposeScreen();
-	void	LoadPalette(char *name);
+	void	LoadPalette(const char *name);
 	void	SetBufferPalette(tGraphicBuffer *);
 	unsigned char *GetBufferPtr(tGraphicBuffer *, short *width);
 	void	ReleaseBufferPtr(tGraphicBuffer *);
 	void	FlipSurfaces(tGraphicBuffer *, short width, short height, short posx, short posy);
 	
 //"""""""""""""""" User stuff
-	void	Error(char *message, short errorNo);
-	boolVar	KeyPressed(short key);
+	void	Error(const char *message, short errorNo);
+	boolVar	KeyPressed(int key);
 	long	GetTicks();
 	long	GetTickCount();
 	void	ResetTicks(long startTickOffset);
-	void	PaintString(char *, short x, short y, unsigned long color);
+	void	PaintString(const char *, short x, short y, unsigned long color);
 	void	ProcessEvents();
 	void	GetHomeDir();
+	void	ToggleFullscreen();
 	char	*QualifyDataDir(const char *fname);
 	char	*QualifyHomeDir(const char *fname);
 	void 	ScreenShot();

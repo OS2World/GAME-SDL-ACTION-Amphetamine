@@ -3,7 +3,7 @@
 
 #include "ShapeLd.hpp"
 
-static short kShapeDescriptor[kNumShapes][5] = {	// Items
+static short kShapeDescriptor[kNumShapes][5] __attribute__((unused)) = {	// Items
 
 	// ID  x   y   dx  dy
 	//---------------------
@@ -253,7 +253,7 @@ static short kShapeDescriptor[kNumShapes][5] = {	// Items
 	{5150, 12 * 32, 768, 32, 32},
 	{5151, 13 * 32, 768, 32, 32},	
 	{4812, 384, 651, 34, 14},	// Warg 2
-	{2000, 0, 384, 32, 32},			// Türe
+	{2000, 0, 384, 32, 32},			// Tï¿½re
 	{2001, 33, 384, 30, 32},		// Lift
 // Schalter etc.
 	{200, 0 * 32, 0, 32, 32},
@@ -323,7 +323,7 @@ static short kShapeDescriptor[kNumShapes][5] = {	// Items
 
 };
 
-static short kTextureDescriptor[kNumTextures][5] = {
+static short kTextureDescriptor[kNumTextures][5] __attribute__((unused)) = {
 // Texset 1
 	{3000, 0 * 32, 416, 32, 32},
 	{3001, 1 * 32, 416, 32, 32},

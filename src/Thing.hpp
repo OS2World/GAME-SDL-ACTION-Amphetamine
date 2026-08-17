@@ -41,7 +41,7 @@ public:
 
 
 	CThing(short initx, short inity, short width, short height, short number);
-	~CThing();
+	virtual ~CThing();
 
 	void			Gravitation();
 	virtual void	LinkInLists();

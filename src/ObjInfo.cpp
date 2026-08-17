@@ -50,7 +50,7 @@ void	CObjInfo::LoadMonsters(short levelNumber)
 		ReadData(monsterInfo[n], sizeof(tMonsterInfo));
 
 		TRANS_PUT_NUM(monsterInfo[n]->canExplode);
-		for (short m = 0; m < 3; m ++) {
+		for (int m = 0; m < 3; m ++) {
 			TRANS_PUT_NUM(monsterInfo[n]->moveShapes[m]);
 			TRANS_PUT_NUM(monsterInfo[n]->additionalData[m]);
 			TRANS_PUT_NUM(monsterInfo[n]->deathShapes[m]);

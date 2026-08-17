@@ -9,9 +9,9 @@ extern	tConfigData		*gConfigData;
 extern	FILE			*logFile;
 extern  CSystem			*gSystem;
 
-long	GetLongConstant(FILE *f, char *constName);
-double	GetDoubleConstant(FILE *f, char *constName);
-void	GetStringConstant(FILE *f, char *constName, char *buffer);
+long	GetLongConstant(FILE *f, const char *constName);
+double	GetDoubleConstant(FILE *f, const char *constName);
+void	GetStringConstant(FILE *f, const char *constName, char *buffer);
 
 // ------------------------------------------
 void	LoadParameters()
@@ -206,7 +206,7 @@ void	LoadParameters()
 
 #define CATCHSPACES while (c == (unsigned char)' ') {c = fgetc(f); }
 
-short	GetValue(FILE	*f, char *constName, char *value)
+short	GetValue(FILE	*f, const char *constName, char *value)
 {
 	char	key[30];
 	char	c = 0;
@@ -246,7 +246,7 @@ short	GetValue(FILE	*f, char *constName, char *value)
 	else return 1;
 }
 
-long	GetLongConstant(FILE *f, char *constName)
+long	GetLongConstant(FILE *f, const char *constName)
 {
 	char	val[30];
 
@@ -257,7 +257,7 @@ long	GetLongConstant(FILE *f, char *constName)
 	}
 }
 
-double	GetDoubleConstant(FILE *f, char *constName)
+double	GetDoubleConstant(FILE *f, const char *constName)
 {
 	char	val[30];
 
@@ -268,7 +268,7 @@ double	GetDoubleConstant(FILE *f, char *constName)
 	}
 }
 
-void	GetStringConstant(FILE *f, char *constName, char *buffer)
+void	GetStringConstant(FILE *f, const char *constName, char *buffer)
 {
 	GetValue(f, constName, buffer);
 }

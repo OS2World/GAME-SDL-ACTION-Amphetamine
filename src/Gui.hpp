@@ -153,7 +153,7 @@ protected:
 	void	SelectMenuItem();
 	char	*ItemToItem(short item);
 
-	short	ProcessKeyStrokes();
+	int	ProcessKeyStrokes();
 	short	MainPageEvents();
 	short	NewGamePageEvents();
 	short	LoadGamePageEvents();

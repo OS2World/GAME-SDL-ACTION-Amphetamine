@@ -35,7 +35,7 @@ typedef double Var8Bytes;
 
 #define	TRANS_PUT_NUM(x)	((sizeof(x) == sizeof(short)) ? SWAP_PUT_SHORT(x) :	\
 							 (sizeof(x) == sizeof(long)) ? SWAP_PUT_LONG(x) : (x))
-#define TRANS_PUT_NUM2(x)   x
+#define TRANS_PUT_NUM2(x)   ((void)(x))
 
 #else
 

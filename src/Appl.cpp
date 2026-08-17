@@ -173,8 +173,9 @@ void	CApplication::Run()
 
 void	CApplication::RunLevel()
 {
-	char	fps[5];
-	long	savedTicks = 0, ticks = 0, ttmp;
+	char	fps[12];
+	long	savedTicks = 0, ticks = 0;
+	(void)0; /* ttmp removed */
 	long	frameCount = 0, saveFrameCount = 0;
 	tThingList	*currentEntry, *tmp;
 	short	message;
@@ -244,10 +245,10 @@ void	CApplication::RunLevel()
 		
 		ticks = gSystem->GetTicks();
 		if (gConst->kShowFPS && ticks - savedTicks > kTicksPerSecond) {
-			sprintf(fps, "%02d", saveFrameCount);
+			sprintf(fps, "%02ld", saveFrameCount);
 			gSystem->PaintString(fps, 500, 20, 0);
 
-			sprintf(fps, "%02d", frameCount);
+			sprintf(fps, "%02ld", frameCount);
 			gSystem->PaintString(fps, 500, 20, 255);
 			saveFrameCount = frameCount;
 			frameCount = 0;

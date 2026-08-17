@@ -234,7 +234,7 @@ double	XLineCut(double r0x, double r0y, double r1x, double r1y, double x)
 
 
 
-short	CGUI::ProcessKeyStrokes()
+int	CGUI::ProcessKeyStrokes()
 {
 	//gSystem->ProcessEvents();
 	
@@ -682,9 +682,9 @@ void	CGUI::ResetTicks(long ticks)
 	msgDisplayTime = 0;
 }
 
-long	GetLongConstant(FILE *f, char *constName);
-double	GetDoubleConstant(FILE *f, char *constName);
-void	GetStringConstant(FILE *f, char *constName, char *buffer);
+long	GetLongConstant(FILE *f, const char *constName);
+double	GetDoubleConstant(FILE *f, const char *constName);
+void	GetStringConstant(FILE *f, const char *constName, char *buffer);
 
 void	CGUI::LoadMessages()
 {

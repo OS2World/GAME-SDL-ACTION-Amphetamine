@@ -1,0 +1,47 @@
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Appl.cpp -o src/Appl.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Bullet.cpp -o src/Bullet.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Clut.cpp -o src/Clut.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/ConstVal.cpp -o src/ConstVal.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Creeper.cpp -o src/Creeper.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Element.cpp -o src/Element.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/File.cpp -o src/File.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Gifload.cpp -o src/Gifload.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Graphfil.cpp -o src/Graphfil.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Gui.cpp -o src/Gui.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Item.cpp -o src/Item.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Level.cpp -o src/Level.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Main.cpp -o src/Main.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Monster.cpp -o src/Monster.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Monstrxx.cpp -o src/Monstrxx.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Object.cpp -o src/Object.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/ObjInfo.cpp -o src/ObjInfo.o
+In file included from src/ObjInfo.hpp:4,
+                 from src/ObjInfo.cpp:1:
+src/ObjInfo.cpp: In member function 'void CObjInfo::LoadMonsters(short int)':
+src/ObjInfo.cpp:55:50: warning: iteration 2 invokes undefined behavior [-Waggressive-loop-optimizations]
+   55 |    TRANS_PUT_NUM(monsterInfo[n]->additionalData[m]);
+      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+src/File.hpp:25:35: note: in definition of macro 'SWAP_PUT_SHORT'
+   25 | #define SWAP_PUT_SHORT(x) ((x) = (x << 8) | (((unsigned short)x) >> 8))
+      |                                   ^
+src/ObjInfo.cpp:55:4: note: in expansion of macro 'TRANS_PUT_NUM'
+   55 |    TRANS_PUT_NUM(monsterInfo[n]->additionalData[m]);
+      |    ^~~~~~~~~~~~~
+src/ObjInfo.cpp:53:21: note: within this loop
+   53 |   for (int m = 0; m < 3; m ++) {
+      |                   ~~^~~
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Player.cpp -o src/Player.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Pltform.cpp -o src/Pltform.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Shape.cpp -o src/Shape.o
+src/Shape.cpp: In member function 'void CMaskedShape::RenderShapeClipped(short int, short int, tRect*, short int, short int, CGraphicSurface*)':
+src/Shape.cpp:298:19: warning: 'destPtr' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  298 |           destPtr += miscCounter;
+      |           ~~~~~~~~^~~~~~~~~~~~~~
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/ShapeLd.cpp -o src/ShapeLd.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/SndSys.cpp -o src/SndSys.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/SoundList.cpp -o src/SoundList.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Surface.cpp -o src/Surface.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/System.cpp -o src/System.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Thing.cpp -o src/Thing.o
+g++ -O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" -IC:/usr/include/SDL2 -D_REENTRANT -c src/Weapon.cpp -o src/Weapon.o
+g++ src/Appl.o src/Bullet.o src/Clut.o src/ConstVal.o src/Creeper.o src/Element.o src/File.o src/Gifload.o src/Graphfil.o src/Gui.o src/Item.o src/Level.o src/Main.o src/Monster.o src/Monstrxx.o src/Object.o src/ObjInfo.o src/Player.o src/Pltform.o src/Shape.o src/ShapeLd.o src/SndSys.o src/SoundList.o src/Surface.o src/System.o src/Thing.o src/Weapon.o -o amph.exe -Zomf -Zhigh-mem -Zmap -LC:/usr/lib -lSDL2 -lSDL2_mixer src/amphetamine.def

@@ -122,31 +122,31 @@ struct tConstValues {
 
 
 struct tConfigData {
-	short	leftKey;
+	int		leftKey;
 	char	leftKeyText[kKeyDescriptionLength];
-	short	rightKey;
+	int		rightKey;
 	char	rightKeyText[kKeyDescriptionLength];
-	short	jumpKey;
+	int		jumpKey;
 	char	jumpKeyText[kKeyDescriptionLength];
-	short	runKey;
+	int		runKey;
 	char	runKeyText[kKeyDescriptionLength];
-	short	shootKey;
+	int		shootKey;
 	char	shootKeyText[kKeyDescriptionLength];
-	short	nextWeaponKey;
+	int		nextWeaponKey;
 	char	nextWeaponKeyText[kKeyDescriptionLength];
-	short	prevWeaponKey;
+	int		prevWeaponKey;
 	char	prevWeaponKeyText[kKeyDescriptionLength];
-	short	activateKey;
+	int		activateKey;
 	char	activateKeyText[kKeyDescriptionLength];
 
-	short	weapon1Key;
-	short	weapon2Key;
-	short	weapon3Key;
-	short	weapon4Key;
-	short	weapon5Key;
-	short	weapon6Key;
-	short	weapon7Key;
-	short	weapon8Key;
+	int		weapon1Key;
+	int		weapon2Key;
+	int		weapon3Key;
+	int		weapon4Key;
+	int		weapon5Key;
+	int		weapon6Key;
+	int		weapon7Key;
+	int		weapon8Key;
 
 	short	soundVolume;
 	short	haveSound;		// by LL

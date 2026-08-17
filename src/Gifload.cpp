@@ -137,8 +137,8 @@ int OutCode[1025];
 byte Red[256], Green[256], Blue[256], used[256];
 int  numused;
 
-char *id87 = "GIF87a";
-char *id89 = "GIF89a";
+const char *id87 = "GIF87a";
+const char *id89 = "GIF89a";
 
 int   ReadCode( void );
 int   log2( int );
@@ -148,7 +148,7 @@ void  AddToPixel( byte );
 Graphic_file *LoadGIF(FILE *fp, char *fname )
 {
 	Graphic_file	*gfile;
-	int                filesize, numcols;
+	int                filesize;
 	register unsigned  char ch, ch1;
 	register byte	*ptr, *ptr1;
 	register int	i;
@@ -195,7 +195,7 @@ Graphic_file *LoadGIF(FILE *fp, char *fname )
   HasColormap  = ((ch & COLORMAPMASK) ? 1 : 0);
 
   BitsPerPixel = (ch & 7) + 1;
-  numcols      = ColorMapSize = 1 << BitsPerPixel;
+  ColorMapSize = 1 << BitsPerPixel;
   BitMask      = ColorMapSize - 1;
 
   Background   = NEXTBYTE;		/* background color... not used. */

@@ -135,7 +135,7 @@ void	CGraphicSurface::DrawAntialiasedLine(short x1, short y1, short x2, short y2
 	y2 = MAX(0, y2);
 	y2 = MIN(height -1, y2);
 
-	short	dx = x2 - x1, dy = y2 - y1, dmax;
+	short	dx = x2 - x1, dy = y2 - y1, dmax __attribute__((unused));
 	long	ex, ey, curx = 0, cury = 0;
 	long	lastx, lasty;
 	short	counter;
@@ -216,7 +216,7 @@ void	CGraphicSurface::DrawString(short left, short top, char *text, short modus)
 	short	shapePos = left;
 	short	dx, unused;
 	CShape	*shape;
-	unsigned char	*unused2;
+	unsigned char	*unused2 __attribute__((unused));
 
 	tRect	clipRect;
 

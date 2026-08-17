@@ -31,7 +31,7 @@ public:
 	short			weaponNumber;
 
 	CWeapon(CThing *own, tWeaponInfo *weaponInfo, CShape *attack);
-	~CWeapon();
+	virtual ~CWeapon();
 
 	void			SetID(long);
 

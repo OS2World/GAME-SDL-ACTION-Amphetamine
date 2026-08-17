@@ -110,7 +110,8 @@ short	CBullet::Think()
 
 short	CBullet::Forces()
 {
-	short	collisionCode, collisionObject;
+	short	collisionCode = 0, collisionObject = 0;
+	(void)collisionCode; (void)collisionObject;
 	tThingList	*entry;
 	CElement	*element;
 
@@ -329,7 +330,8 @@ CBombBullet::~CBombBullet() {}
 
 short	CBombBullet::Forces()
 {
-	short	collisionObject, returnCode, collisionCode;
+	short	collisionObject = 0, returnCode = 0, collisionCode = 0;
+	(void)returnCode;
 	CObject	*obstacle;
 	short	dx, dy;
 
@@ -395,8 +397,9 @@ CGuidedBullet::~CGuidedBullet() {}
 
 short	CGuidedBullet::Think()
 {
-	double	abstx, absty, abst;
-	double	alpha, tmp;
+	double	abstx, absty, abst = 0;
+	double	alpha = 0, tmp;
+	(void)abst; (void)alpha;
 	double	a, b, phi1, phi2, dPhi;
 
 	CObject::Think();
@@ -427,6 +430,8 @@ CStaffBullet::CStaffBullet(short initx, short inity, short width, short height, 
 {
 	lastMonsterScanTime = 0;
 }
+
+CStaffBullet::~CStaffBullet() {}
 
 const double	kStaffBulletRad = 40.0;
 const long		kMonsterScanTime = 200;

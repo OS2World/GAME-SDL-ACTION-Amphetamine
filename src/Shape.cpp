@@ -61,7 +61,7 @@ CMaskedShape::CMaskedShape(unsigned char *bitmap, short descr[], long width) : C
 
 #else
 
-#define GET_LONG(adr)	((long)((unsigned char *)(adr))[0] << 24) + ((long)((unsigned char *)(adr))[1] << 16) + ((long)((unsigned char *)(adr))[2] << 8) + ((long)((unsigned char *)(adr))[3])
+#define GET_LONG(adr)	(((long)((unsigned char *)(adr))[0] << 24) + ((long)((unsigned char *)(adr))[1] << 16) + ((long)((unsigned char *)(adr))[2] << 8) + ((long)((unsigned char *)(adr))[3]))
 #define SET_LONG(adr, l)	((unsigned char *)adr)[0] = (unsigned char)((l) >> 24); \
 	                        ((unsigned char *)adr)[1] = (unsigned char)((l) >> 16); \
 	                        ((unsigned char *)adr)[2] = (unsigned char)((l) >> 8); \
@@ -74,7 +74,7 @@ void	CMaskedShape::Encode(unsigned char *shape, unsigned char *bitmap, short des
 {
 	unsigned short shapeHeight;				// the height of the shape
 	unsigned short shapeWidth;					// the width of the shape
-	unsigned char *destPtr;							// the current position in the shape
+	unsigned char *destPtr = NULL;							// the current position in the shape
 	unsigned char *srcPtr;								// the current position in the souce graphic data
 	unsigned char *baseAddr;						// the base address of the source pixmap
 	unsigned long rowBytes;							// the row bytes of the source pixmap
@@ -412,7 +412,7 @@ void	CMaskedShape::RenderShapeUnclipped(short x, short y, short modus, short per
 	short	pitch;
 	unsigned char *rowStart;				// the pointer to the start of this row
 	unsigned char *srcPtr;						// the current position in the sprite data
-	unsigned char *destPtr;					// the current position in the destination pixmap
+	unsigned char *destPtr = NULL;					// the current position in the destination pixmap
 	long miscCounter;			// a counter for various purposes
 	unsigned long tokenOp;							// the op code from the token
 	unsigned long tokenData;					// the data from the token
@@ -522,8 +522,9 @@ CTexture::~CTexture()
 
 short	CTexture::RenderShape(short x, short y, tRect *clipRect, short unused, short unused2, CGraphicSurface *surface)
 {
-	unsigned char	*startDestPtr, *startSourcePtr, *tmpSourcePtr, *tmpDestPtr;
-	short	pitch, startX, startY, clipWidth, clipHeight, tmpWidth;
+	unsigned char	*startDestPtr, *startSourcePtr;
+	unsigned char	*tmpSourcePtr __attribute__((unused)), *tmpDestPtr __attribute__((unused));
+	short	pitch, startX, startY, clipWidth, clipHeight, tmpWidth __attribute__((unused));
 
 	startDestPtr = surface->GetSurfacePtr(&pitch);
 	startDestPtr += MAX(y, clipRect->top) * pitch + MAX(x, clipRect->left);

@@ -39,7 +39,6 @@ void	CWeapon::AddMunition(short mun)
 
 short	CWeapon::Shoot(double directionx, double directiony, double targetpos)
 {
-	CBullet	*temp;
 	short	*descr;
 
 	if (weaponStatus == kWeaponReady && lastShoot <= gSystem->GetTicks()) {
@@ -47,8 +46,8 @@ short	CWeapon::Shoot(double directionx, double directiony, double targetpos)
 		lastShoot = gSystem->GetTicks() + repetition;
 		lastShootFrame = gSystem->GetTicks() + gConst->kShootFrameTime;
  		descr = FindDescriptor(info->projectileShapes[0]);
-		temp = new CBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, directiony, owner, targetpos);
-	
+		new CBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, directiony, owner, targetpos);
+
 		munition --;
 		if (!munition) weaponStatus = kWeaponOutOfMunition;
 
@@ -134,7 +133,6 @@ CSorcery::~CSorcery() {}
 
 short	CSorcery::Shoot(double directionx, double directiony, double unused)
 {
-	CBullet	*temp;
 	short	*descr;
 
 	if (weaponStatus == kWeaponReady && lastShoot <= gSystem->GetTicks()) {
@@ -142,7 +140,7 @@ short	CSorcery::Shoot(double directionx, double directiony, double unused)
 		lastShoot = gSystem->GetTicks() + repetition;
 		lastShootFrame = gSystem->GetTicks() + gConst->kShootFrameTime;
 		descr = FindDescriptor(info->projectileShapes[0]);
-		temp = new CSorceryBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, ABS(directionx), owner, 0);
+		new CSorceryBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, ABS(directionx), owner, 0);
 		
 		munition --;
 		if (!munition) weaponStatus = kWeaponOutOfMunition;
@@ -207,7 +205,6 @@ CMultiBulletWeapon::~CMultiBulletWeapon() {}
 
 short	CMultiBulletWeapon::Shoot(double directionx, double directiony, double targetpos)
 {
-	CBullet	*temp;
 	short	*descr;
 	double	dx, dy, tmp;
 
@@ -220,7 +217,7 @@ short	CMultiBulletWeapon::Shoot(double directionx, double directiony, double tar
 		dx = directionx * cos(initAlpha) - directiony * sin(initAlpha);
 		dy = directionx * sin(initAlpha) + directiony * cos(initAlpha);
 		for (short n = 0; n < numOfBullets && weaponStatus == kWeaponReady; n ++) {
-			temp = new CBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, dx, dy, owner, targetpos);
+			new CBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, dx, dy, owner, targetpos);
 
 			munition --;
 			if (!munition) weaponStatus = kWeaponOutOfMunition;
@@ -275,14 +272,13 @@ short	CStaff::ShootAnimation(CShape **currentShape)
 		else *currentShape = loaded;
 		return 0;
 	}else if (inLoad) {	// Weapon is released
-		CBullet	*temp;
 		short	*descr;
 
 		gSoundSystem->Play(gSoundSystem->weaponLaunchSounds[weaponNumber], owner->xm, owner->ym);
 		lastShoot = gSystem->GetTicks() + repetition;
 		lastShootFrame = gSystem->GetTicks() + gConst->kShootFrameTime;
  		descr = FindDescriptor(info->projectileShapes[0]);
-		temp = new CSineBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, dx, 0, owner, 0, gConst->kSineWeaponRad, info->error);
+		new CSineBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, dx, 0, owner, 0, gConst->kSineWeaponRad, info->error);
 			
 		munition --;
 		if (!munition) weaponStatus = kWeaponOutOfMunition;
@@ -308,7 +304,6 @@ CSineWeapon::~CSineWeapon()
 
 short	CSineWeapon::Shoot(double directionx, double directiony, double targetpos)
 {
-	CBullet	*temp;
 	short	*descr;
 
 	if (lastShoot <= gSystem->GetTicks()) {
@@ -316,7 +311,7 @@ short	CSineWeapon::Shoot(double directionx, double directiony, double targetpos)
 		lastShoot = gSystem->GetTicks() + repetition;
 		lastShootFrame = gSystem->GetTicks() + gConst->kShootFrameTime;
  		descr = FindDescriptor(info->projectileShapes[0]);
-		temp = new CSineBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, directiony, owner, targetpos, radius, info->error);
+		new CSineBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, directiony, owner, targetpos, radius, info->error);
 		return 1;
 	}else return 0;
 }
@@ -330,7 +325,6 @@ CGuided::~CGuided()
 
 short	CGuided::Shoot(double directionx, double directiony, double targetpos)
 {
-	CBullet	*temp;
 	short	*descr;
 
 	if (lastShoot <= gSystem->GetTicks()) {
@@ -338,7 +332,7 @@ short	CGuided::Shoot(double directionx, double directiony, double targetpos)
 		lastShoot = gSystem->GetTicks() + repetition;
 		lastShootFrame = gSystem->GetTicks() + gConst->kShootFrameTime;
  		descr = FindDescriptor(info->projectileShapes[0]);
-		temp = new CGuidedBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, directiony, owner, targetpos, gLevel->player);
+		new CGuidedBullet((owner->lookDirection == kLookingRight ? owner->xe - descr[3] / 2 - kWeaponBodyOffset : owner->xs + kWeaponBodyOffset + descr[3] / 2), owner->ye - gConst->kWeaponCarryHeight, descr[3], descr[4], weaponNumber, info, directionx, directiony, owner, targetpos, gLevel->player);
 
 		return 1;
 	}else return 0;

@@ -279,7 +279,7 @@ CBackgroundElement::CBackgroundElement(short initx, short inity, short width, sh
 
 void	CBackgroundElement::OnAllocate()
 {
-	short	params[5] = {-1, xs, ys, xe - xs, ye - ys};
+	short	params[5] = {-1, (short)xs, (short)ys, (short)(xe - xs), (short)(ye - ys)};
 	unsigned char *tmpBmp;
 
 	tmpBmp = gShapeManager->GetBackground(params[1], params[2]);
@@ -294,7 +294,7 @@ CBackgroundElement::~CBackgroundElement()
 
 void	CBackgroundElement::PaintElement(short planeX, short planeY, tRect *clipRect)
 {
-	long	timeStamp;
+	long	timeStamp __attribute__((unused));
 
 	if (shape) shape->RenderShape(xs - planeX, ys - planeY, clipRect, planeX * gConst->kBkgndScrollFactor, 0, gApplication->plane);
 

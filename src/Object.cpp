@@ -84,8 +84,8 @@ short	CObject::ExertForce(double &forcex, double &forcey, short &collisionObject
 	short	oldElem2x = -1, elem2x, oldElem2y = -1, elem2y;
 	short	oldElem3x = -1, elem3x, oldElem3y = -1, elem3y;
 	short	oldElem4x = -1, elem4x, oldElem4y = -1, elem4y;
-	short	resultCode = 0, oldResultCode;
-	double	oldForcex = forcex, oldForcey = forcey;
+	short	resultCode = 0, oldResultCode __attribute__((unused));
+	double	oldForcex __attribute__((unused)) = forcex, oldForcey __attribute__((unused)) = forcey;
 	tThingList	*currentEntry;
 	double	postForcex, postForcey;
 	short	tmpResultCode;

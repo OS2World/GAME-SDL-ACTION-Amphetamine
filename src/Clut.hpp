@@ -8,7 +8,7 @@ const	short	kMaxLuminosityLevel = 4;
 const	short	kNumOfCoronas = 3;
 const	short	kCoronaIDs[kNumOfCoronas] = {10000, 10001, 10002};
 
-static short kCoronaDescriptor[kNumOfCoronas][5] = {
+static short kCoronaDescriptor[kNumOfCoronas][5] __attribute__((unused)) = {
 	{10000, 317, 543, 94, 92},
 	{10001, 382, 806, 126, 126},
 	{10002, 322, 802, 40, 40}

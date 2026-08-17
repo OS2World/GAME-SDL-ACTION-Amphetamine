@@ -178,7 +178,7 @@ void	CJumper::OnAbyss()
 void	CJumper::OnIdle()
 {
 	double	px = FindPlayerX();
-	short	oldStatus = status;
+	short	oldStatus __attribute__((unused)) = status;
 
 	if (!noWeapon && lastTime > nextShootTime) {
 		lookDirection = (FindPlayerX() < 0 ? kLookingLeft : kLookingRight);

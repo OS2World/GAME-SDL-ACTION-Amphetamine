@@ -15,7 +15,7 @@ public:
 	long	savedID;
 
 	CShape(unsigned char *, short [], long);
-	~CShape();
+	virtual ~CShape();
 
 	virtual short	RenderShape(short x, short y, tRect *clipRect, short modus, short percentage, CGraphicSurface *surface);
 	unsigned char	*AllowPixelAccess(short &dx, short &dy);

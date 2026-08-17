@@ -18,11 +18,6 @@
 #include "Level.hpp"
 #include "Player.hpp"
 
-#ifdef _USE_LIB_XPM
-extern "C" {
-#include <X11/xpm.h>
-}
-#endif
 
 extern	FILE	*logFile;
 extern  CSystem *gSystem;
@@ -32,71 +27,9 @@ extern  tConfigData		*gConfigData;
 
 int		InitializeSoundSystem();
 
-/* Loads the icon to a surface */
-
-inline static unsigned char Hex2Dec(char digit)
-{
-	if (digit > 64) 
-		return (digit - 55); 
-	else 
-		return (digit - 48);
-}
-
-static void ExtractColors(char *gstring, Uint8 *red, Uint8 *green, Uint8 *blue) {
-
-	*red = Hex2Dec(gstring[1])*16+Hex2Dec(gstring[2]);
-	*green = Hex2Dec(gstring[3])*16+Hex2Dec(gstring[4]);
-	*blue = Hex2Dec(gstring[5])*16+Hex2Dec(gstring[6]);
-}
-
-#ifdef _USE_LIB_XPM
-
-SDL_Surface *CSystem::XPM2Surface(char *filename) 
-{
-	int x, ret;
-	unsigned int i, y;
-	unsigned char *buffer;
-	unsigned int *data;
-	short pitch;
-	SDL_Surface *icon;
-	XpmImage xpmimage;
-	SDL_Color *palette;
-	
-	ret = XpmReadFileToXpmImage(filename, &xpmimage, NULL);
-	
-	if (ret != XpmSuccess || xpmimage.cpp > 1) {   // only 8bit pixmaps will work
-		return NULL;
-	}
-	
-	icon = AllocateBuffer(xpmimage.width,xpmimage.height);
-	palette = new SDL_Color[xpmimage.ncolors];
-
-	// Get color palette
-	for (i=0; i < xpmimage.ncolors; ++i) {
-		ExtractColors(xpmimage.colorTable[i].c_color, &(palette[i].r),&(palette[i].g),&(palette[i].b));
-	}
-	
-	buffer = GetBufferPtr(icon, &pitch);
-	data = xpmimage.data;
-
-	// Copy data
-	for (y = 0; y < xpmimage.width; y++ ) {
-		for (x = 0; x < xpmimage.height; x++) {
-			*buffer = (unsigned char)*data;
-			buffer++; data++;
-		}
-	}
-	
-	ReleaseBufferPtr(icon);
-	SDL_SetColors(icon, palette, 0, xpmimage.ncolors);
-	
-	return icon;
-}
-
-#endif
-
 /* This function may run in a separate event thread */
-static int FilterEvents(const SDL_Event *event) {
+static int SDLCALL FilterEvents(void *userdata, SDL_Event *event) {
+	(void)userdata;
         
         /* This quit event signals the closing of the window */
         if ( (event->type == SDL_QUIT) ) {
@@ -104,10 +37,13 @@ static int FilterEvents(const SDL_Event *event) {
                 return(0);
         }
         if ( event->type == SDL_KEYDOWN ) {
-               if (event->key.keysym.mod == KMOD_RALT || event->key.keysym.mod == KMOD_LALT){
+               if (event->key.keysym.mod & (KMOD_LALT | KMOD_RALT)) {
                		switch (event->key.keysym.sym) {
-               		case (SDLK_s): 
-               		    gSystem->ScreenShot(); 
+               		case SDLK_RETURN:
+               		    gSystem->ToggleFullscreen();
+               		    break;
+               		case (SDLK_s):
+               		    gSystem->ScreenShot();
                		    break;
                		case (SDLK_n):
                			gApplication->command = kCmdNextLevel;
@@ -120,8 +56,8 @@ static int FilterEvents(const SDL_Event *event) {
                			break;
                		default:
                			break;
-               		}	
-               		return(0); 
+               		}
+               		return(0);
                }
         }
         return(1);
@@ -146,19 +82,18 @@ char *CSystem::QualifyDataDir(const char *fname)
 void CSystem::GetHomeDir()
 {
 	char *tmp;
-	int rcode;
-	
-	if (tmp = getenv("HOME")) {
+
+	if ((tmp = getenv("HOME"))) {
 		homeDir = new char[strlen(tmp)+strlen(kHomeName)+2];
 		sprintf(homeDir, "%s/%s", tmp, kHomeName);
 	} else {
 		homeDir = strdup(".");
 	}
-	rcode = mkdir(homeDir, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH);
+	mkdir(homeDir, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH);
 }
 
 //---------------------------------------------------------
-CSystem::CSystem(char *theName)
+CSystem::CSystem(const char *theName)
 /*	In: theName: Name of the application
 
 	Register the application class and allocates space for the palette
@@ -189,23 +124,16 @@ CSystem::CSystem(char *theName)
 	SDL_EventState(SDL_MOUSEMOTION, SDL_IGNORE);
 	SDL_EventState(SDL_MOUSEBUTTONUP, SDL_IGNORE);
 	SDL_EventState(SDL_MOUSEBUTTONDOWN, SDL_IGNORE);
-	SDL_EventState(SDL_MOUSEMOTION, SDL_IGNORE);
 	SDL_EventState(SDL_SYSWMEVENT, SDL_IGNORE);
-	SDL_EventState(SDL_ACTIVEEVENT, SDL_IGNORE);
-	/* Filter quit and mouse motion events */
-    SDL_SetEventFilter(FilterEvents);
+	/* Filter quit and key events */
+	SDL_SetEventFilter(FilterEvents, NULL);
 
-	#ifdef _USE_LIB_XPM
-	
-	SDL_Surface *icon;
-	icon = XPM2Surface(QualifyDataDir("amph.xpm"));
-	if (icon) { 
-		SDL_WM_SetIcon(icon, 0);
-		DisposeBuffer(icon);
-	}
+	sdl_window   = NULL;
+	sdl_renderer = NULL;
+	sdl_texture  = NULL;
+	sdl_palette  = NULL;
+	screenPort   = NULL;
 
-	#endif
-	
 	textout = false;
 
 	palColors = new RGBcolor[256];
@@ -253,56 +181,64 @@ void CSystem::DisposeWindow()
 
 //-----------------------------------------------------------------------
 void CSystem::AllocateScreen(short rx, short ry, short depth)
-/*	In: rx, ry: Width and height of the videobuffer being allocated
-		depth: Pixeldepth of video buffer. Must be set to 8
-
-	Out: -
-
-	Locks the screen
-	Sets the screen resolution to rx x ry
-	Creates the primary video surface (which is actually the visible screen)
-
-	WP:	* DirectDraw - object allocated (done in NewWindow)
-		* Window created 
-*/
 {
-	Uint32 sdl_vid_options;
-	
+	/* Game always renders at its native 640x480; rx/ry is the window size. */
+	const int game_w = 640;
+	const int game_h = 480;
+	(void)depth;
+
 	MSG("Allocating screens\n");
-	sdl_vid_options = SDL_INIT_TIMER | SDL_HWSURFACE|SDL_HWPALETTE;
-	if (gConfigData->tryFullScreen) {
-		sdl_vid_options = sdl_vid_options | SDL_FULLSCREEN;
-	} 
-	
-	screenPort=SDL_SetVideoMode(640, 480, 8, sdl_vid_options);
-	if (!screenPort) {
-		fprintf(stderr, "Opening a window failed: %s \n", SDL_GetError());
+
+	Uint32 win_flags = 0;
+	if (gConfigData->tryFullScreen)
+		win_flags = SDL_WINDOW_FULLSCREEN_DESKTOP;
+
+	sdl_window = SDL_CreateWindow("Amphetamine",
+	                              SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+	                              rx, ry, win_flags);
+	if (!sdl_window) {
+		fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
 		exit(1);
 	}
-	PaintString(name,0,0,0);
-	SDL_ShowCursor(0);
+
+	sdl_renderer = SDL_CreateRenderer(sdl_window, -1, SDL_RENDERER_SOFTWARE);
+	if (!sdl_renderer) {
+		fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
+		exit(1);
+	}
+	SDL_RenderSetLogicalSize(sdl_renderer, game_w, game_h);
+
+	sdl_texture = SDL_CreateTexture(sdl_renderer,
+	                                SDL_PIXELFORMAT_ARGB8888,
+	                                SDL_TEXTUREACCESS_STREAMING,
+	                                game_w, game_h);
+	if (!sdl_texture) {
+		fprintf(stderr, "SDL_CreateTexture failed: %s\n", SDL_GetError());
+		exit(1);
+	}
+
+	sdl_palette = SDL_AllocPalette(256);
+	screenPort  = SDL_CreateRGBSurface(0, game_w, game_h, 8, 0, 0, 0, 0);
+	if (!screenPort) {
+		fprintf(stderr, "SDL_CreateRGBSurface failed: %s\n", SDL_GetError());
+		exit(1);
+	}
+
+	PaintString(name, 0, 0, 0);
+	SDL_ShowCursor(SDL_DISABLE);
 }
 
 
 // -------------------------------------------------
 tGraphicBuffer	*CSystem::AllocateBuffer(short rx, short ry)
-/*	In: rx, ry: Size of buffer being allocated
-	Out: Reference to new graphic buffer
-	
-	Allocates a new graphics buffer. The buffer is allocated in main memory
-	because read access is faster on main memory than on video memory (perhaps not
-	true for AGP video cards)
-
-	WP:	* Directdraw object created
-*/
 {
 	tGraphicBuffer	*port;
 
 	MSG("Allocate a buffer\n");
-	port = SDL_CreateRGBSurface(SDL_SWSURFACE,rx,ry,kScreenDepth,0,0,0,0);
+	port = SDL_CreateRGBSurface(0, rx, ry, kScreenDepth, 0, 0, 0, 0);
 	if (port == NULL) Error("Error while creating an SDL Surface", 0);
-	
-	return port; 
+
+	return port;
 }
 
 //-------------------------------------------------------
@@ -327,7 +263,7 @@ void	CSystem::DisposeBuffer(tGraphicBuffer *buffer)
 
 
 // --------------------------------------------------------
-void	CSystem::LoadPalette(char *name)
+void	CSystem::LoadPalette(const char *name)
 /*	In: name: Name of palette file. The palette file must be a *.gif image file
 				with a saved palette. The image itself is ignored
 
@@ -366,7 +302,8 @@ void	CSystem::LoadPalette(char *name)
 	palette[255].g = 255;
 	palette[255].b = 255;
 	
-	SDL_SetColors(screenPort, palette, 0, 256);
+	SDL_SetPaletteColors(sdl_palette, palette, 0, 256);
+	SDL_SetSurfacePalette(screenPort, sdl_palette);
 }
 
 // --------------------------------------------------------
@@ -380,7 +317,7 @@ void	CSystem::SetBufferPalette(tGraphicBuffer *buffer)
 		* The palette is loaded (done in LoadPalette)
 */
 {
-	SDL_SetColors(buffer, palette, 0, 256);
+	SDL_SetSurfacePalette(buffer, sdl_palette);
 }
 
 // -------------------------------------------------------------------------
@@ -418,34 +355,22 @@ void	CSystem::ReleaseBufferPtr(tGraphicBuffer *buffer)
 
 // ----------------------------------------------------------------
 void CSystem::FlipSurfaces(tGraphicBuffer *buffer, short width, short height, short posx, short posy)
-/*	In: buffer: The buffer being flipped to screen
-		width, height: Width and height of the plane being flipped. Usually equal to
-			the size of the buffer
-		posx, posy: Position of the lefttop corner of the flipped plane on the screen
-*/
-// Blittes the content of buffer to the screen, assuming the buffer to have width X height, 
-// and blitting it on the screen to position posx / posy
-// If buffer = 0L, then the standard screen buffer will be blitted using standard coordinates
-
-//	WP:	* The screenPort is allocated (in AllocateScreen)
-//		* buffer exists
-{	
-	int hRet;
-	SDL_Rect rcRect, destRect;
-
+{
 	if (buffer) {
-		rcRect.x = 0;
-		rcRect.y = 0;
-		rcRect.w = width;
-		rcRect.h = height;
+		SDL_Rect rcRect   = {0, 0, width, height};
+		SDL_Rect destRect = {posx, posy, width, height};
 
-		destRect.x = posx;
-		destRect.y = posy;
-		destRect.w = width;
-		destRect.h = height;
-       
-		hRet = SDL_BlitSurface( buffer, &rcRect,  screenPort,&destRect);
-		SDL_UpdateRects(screenPort, 1, &destRect);
+		SDL_BlitSurface(buffer, &rcRect, screenPort, &destRect);
+
+		/* Convert the 8bpp shadow surface to RGBA and upload to the GPU texture */
+		SDL_Surface *rgba = SDL_ConvertSurfaceFormat(screenPort, SDL_PIXELFORMAT_ARGB8888, 0);
+		if (rgba) {
+			SDL_UpdateTexture(sdl_texture, NULL, rgba->pixels, rgba->pitch);
+			SDL_FreeSurface(rgba);
+		}
+		SDL_RenderClear(sdl_renderer);
+		SDL_RenderCopy(sdl_renderer, sdl_texture, NULL, NULL);
+		SDL_RenderPresent(sdl_renderer);
 	}
 }
 
@@ -459,21 +384,21 @@ void	CSystem::ProcessEvents()
 
 
 //----------------------------------------------
-boolVar	CSystem::KeyPressed(short key)
+boolVar	CSystem::KeyPressed(int key)
 // In: key: Virtual key code of the tested key
 // Out: True if the key is being pressed
 //
 // WP: -
 {
-	Uint8 *keyboard_state;
+	const Uint8 *keyboard_state;
 
 	ProcessEvents();
-	keyboard_state = SDL_GetKeyState(0);
-	return (boolVar)(keyboard_state[key] == SDL_PRESSED);
+	keyboard_state = SDL_GetKeyboardState(NULL);
+	return (boolVar)(keyboard_state[SDL_GetScancodeFromKey((SDL_Keycode)key)] == SDL_PRESSED);
 }
 
 //--------------------------------------------------------
-void	CSystem::Error(char *message, short errorNo)
+void	CSystem::Error(const char *message, short errorNo)
 /*	In: message: Error text
 		errorNo: Error number
 
@@ -517,7 +442,7 @@ void	CSystem::ResetTicks(long startTickOffset)
 }
 
 //-----------------------------------------------------------------------------------
-void	CSystem::PaintString(char *text, short x, short y, unsigned long foreColor)
+void	CSystem::PaintString(const char *text, short x, short y, unsigned long foreColor)
 /*	In: text: Text being drawn
 		x, y: Position on screen
 		foreColor: color of text
@@ -527,7 +452,7 @@ void	CSystem::PaintString(char *text, short x, short y, unsigned long foreColor)
 	WP: * screenPort is allocated
 */
 {
-	SDL_WM_SetCaption(text,NULL);
+	if (sdl_window) SDL_SetWindowTitle(sdl_window, text);
 }
 
 void 	CSystem::ScreenShot()
@@ -539,19 +464,24 @@ void 	CSystem::ScreenShot()
 	}
 }
 
-FILE	*CSystem::FindFile(const char *fname) 
+FILE	*CSystem::FindFile(const char *fname)
 {
 	FILE *tmp;
-	
-	if (tmp=fopen(gSystem->QualifyHomeDir(fname), "r")) 
-		return tmp;   // check home directory
-	else
-		delete [] tmp;
-		
-	if (tmp=fopen(gSystem->QualifyDataDir(fname), "r")) 
-		return tmp;   // check data directory
-	else
-		delete [] tmp;
-		
-	return NULL;  // failed
+
+	if ((tmp=fopen(gSystem->QualifyHomeDir(fname), "r")))
+		return tmp;
+
+	if ((tmp=fopen(gSystem->QualifyDataDir(fname), "r")))
+		return tmp;
+
+	return NULL;
+}
+
+void CSystem::ToggleFullscreen()
+{
+	static bool fullscreen = false;
+	fullscreen = !fullscreen;
+	SDL_SetWindowFullscreen(sdl_window, fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+	if (!fullscreen)
+		SDL_SetWindowPosition(sdl_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 }
