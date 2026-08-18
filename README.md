@@ -3,6 +3,8 @@
 Amphetamine is a Jump'n'Run game with unique visual effects, originally created by Jonas Spillmann.
 This is the ArcaOS/OS2 port based on the SDL Unix version (0.8.10) maintained by Lukas Loehrer.
 
+![Amphetamine ScreenShot](/doc/Amphetamine.png)
+
 ## Version
 
 **1.1** — ArcaOS/OS2 SDL2 port
