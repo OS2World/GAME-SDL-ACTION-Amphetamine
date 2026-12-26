@@ -7,6 +7,8 @@
 **************************************/
 
 #include "System.hpp"
+#include "sdl3_window_compat.h"
+#include "sdl3_render_compat.h"
 #include "Graphfil.hpp"
 #include <sys/time.h>
 #include <string.h>
@@ -28,30 +30,30 @@ extern  tConfigData		*gConfigData;
 int		InitializeSoundSystem();
 
 /* This function may run in a separate event thread */
-static int SDLCALL FilterEvents(void *userdata, SDL_Event *event) {
+static bool SDLCALL FilterEvents(void *userdata, SDL_Event *event) {
 	(void)userdata;
         
         /* This quit event signals the closing of the window */
-        if ( (event->type == SDL_QUIT) ) {
+        if ( (event->type == SDL_EVENT_QUIT) ) {
                 exit(0);
                 return(0);
         }
-        if ( event->type == SDL_KEYDOWN ) {
-               if (event->key.keysym.mod & (KMOD_LALT | KMOD_RALT)) {
-               		switch (event->key.keysym.sym) {
+        if ( event->type == SDL_EVENT_KEY_DOWN ) {
+               if (event->key.mod & (SDL_KMOD_LALT | SDL_KMOD_RALT)) {
+               		switch (event->key.key) {
                		case SDLK_RETURN:
                		    gSystem->ToggleFullscreen();
                		    break;
-               		case (SDLK_s):
+               		case (SDLK_S):
                		    gSystem->ScreenShot();
                		    break;
-               		case (SDLK_n):
+               		case (SDLK_N):
                			gApplication->command = kCmdNextLevel;
                			break;
-               		case (SDLK_p):
+               		case (SDLK_P):
                			gApplication->command = kCmdPrevLevel;
                			break;
-               		case (SDLK_w):
+               		case (SDLK_W):
                			((CPlayer *)gLevel->player)->GetItAll();
                			break;
                		default:
@@ -112,7 +114,7 @@ CSystem::CSystem(const char *theName)
 	strcpy(name, theName);
 
 	/* Initialize SDL */
-    if ( SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO) < 0 ) {
+    if ( !SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO) ) {
        MSG("SDL_Init_Failed.");
        MSG(SDL_GetError());
  
@@ -121,10 +123,9 @@ CSystem::CSystem(const char *theName)
     atexit(SDL_Quit);
 
 	// Ignore most events
-	SDL_EventState(SDL_MOUSEMOTION, SDL_IGNORE);
-	SDL_EventState(SDL_MOUSEBUTTONUP, SDL_IGNORE);
-	SDL_EventState(SDL_MOUSEBUTTONDOWN, SDL_IGNORE);
-	SDL_EventState(SDL_SYSWMEVENT, SDL_IGNORE);
+	SDL_SetEventEnabled(SDL_EVENT_MOUSE_MOTION, false);
+	SDL_SetEventEnabled(SDL_EVENT_MOUSE_BUTTON_UP, false);
+	SDL_SetEventEnabled(SDL_EVENT_MOUSE_BUTTON_DOWN, false);
 	/* Filter quit and key events */
 	SDL_SetEventFilter(FilterEvents, NULL);
 
@@ -191,22 +192,20 @@ void CSystem::AllocateScreen(short rx, short ry, short depth)
 
 	Uint32 win_flags = 0;
 	if (gConfigData->tryFullScreen)
-		win_flags = SDL_WINDOW_FULLSCREEN_DESKTOP;
+		win_flags = SDL_WINDOW_FULLSCREEN;
 
-	sdl_window = SDL_CreateWindow("Amphetamine",
-	                              SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-	                              rx, ry, win_flags);
+	sdl_window = CompatCreateWindow("Amphetamine", rx, ry, 0, win_flags);
 	if (!sdl_window) {
 		fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
 		exit(1);
 	}
 
-	sdl_renderer = SDL_CreateRenderer(sdl_window, -1, SDL_RENDERER_SOFTWARE);
+	sdl_renderer = CompatCreateRenderer(sdl_window);
 	if (!sdl_renderer) {
 		fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
 		exit(1);
 	}
-	SDL_RenderSetLogicalSize(sdl_renderer, game_w, game_h);
+	SDL_SetRenderLogicalPresentation(sdl_renderer, game_w, game_h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
 	sdl_texture = SDL_CreateTexture(sdl_renderer,
 	                                SDL_PIXELFORMAT_ARGB8888,
@@ -217,15 +216,15 @@ void CSystem::AllocateScreen(short rx, short ry, short depth)
 		exit(1);
 	}
 
-	sdl_palette = SDL_AllocPalette(256);
-	screenPort  = SDL_CreateRGBSurface(0, game_w, game_h, 8, 0, 0, 0, 0);
+	sdl_palette = SDL_CreatePalette(256);
+	screenPort  = SDL_CreateSurface(game_w, game_h, SDL_PIXELFORMAT_INDEX8);
 	if (!screenPort) {
 		fprintf(stderr, "SDL_CreateRGBSurface failed: %s\n", SDL_GetError());
 		exit(1);
 	}
 
 	PaintString(name, 0, 0, 0);
-	SDL_ShowCursor(SDL_DISABLE);
+	SDL_HideCursor();
 }
 
 
@@ -235,7 +234,7 @@ tGraphicBuffer	*CSystem::AllocateBuffer(short rx, short ry)
 	tGraphicBuffer	*port;
 
 	MSG("Allocate a buffer\n");
-	port = SDL_CreateRGBSurface(0, rx, ry, kScreenDepth, 0, 0, 0, 0);
+	port = SDL_CreateSurface(rx, ry, SDL_PIXELFORMAT_INDEX8);
 	if (port == NULL) Error("Error while creating an SDL Surface", 0);
 
 	return port;
@@ -246,7 +245,7 @@ void	CSystem::DisposeScreen()
 /* Disposes the screen buffer
 */
 {
-	if (screenPort) SDL_FreeSurface(screenPort);
+	if (screenPort) SDL_DestroySurface(screenPort);
 }
 
 //------------------------------------------------------
@@ -258,7 +257,7 @@ void	CSystem::DisposeBuffer(tGraphicBuffer *buffer)
 	WP: * buffer exists and is not locked
 */
 {	
-	if (buffer) SDL_FreeSurface(buffer);
+	if (buffer) SDL_DestroySurface(buffer);
 }
 
 
@@ -295,6 +294,8 @@ void	CSystem::LoadPalette(const char *name)
 	}
 
 	// Perform funny color switch
+	for (short i = 0; i < 256; i++)
+		palette[i].a = 255;
 	palette[0].r = 0;
 	palette[0].g = 0;
 	palette[0].b = 0;
@@ -334,7 +335,7 @@ unsigned char *CSystem::GetBufferPtr(tGraphicBuffer *buffer, short *width)
 //		* width points to a valid container
 {
 	if ( SDL_MUSTLOCK(buffer) ) {
-         if ( SDL_LockSurface(buffer) < 0 )
+         if ( !SDL_LockSurface(buffer) )
          return NULL;
     }
     
@@ -363,13 +364,14 @@ void CSystem::FlipSurfaces(tGraphicBuffer *buffer, short width, short height, sh
 		SDL_BlitSurface(buffer, &rcRect, screenPort, &destRect);
 
 		/* Convert the 8bpp shadow surface to RGBA and upload to the GPU texture */
-		SDL_Surface *rgba = SDL_ConvertSurfaceFormat(screenPort, SDL_PIXELFORMAT_ARGB8888, 0);
+		SDL_Surface *rgba = SDL_ConvertSurface(screenPort, SDL_PIXELFORMAT_ARGB8888);
 		if (rgba) {
 			SDL_UpdateTexture(sdl_texture, NULL, rgba->pixels, rgba->pitch);
-			SDL_FreeSurface(rgba);
+			SDL_DestroySurface(rgba);
 		}
+		SDL_SetTextureBlendMode(sdl_texture, SDL_BLENDMODE_NONE);
 		SDL_RenderClear(sdl_renderer);
-		SDL_RenderCopy(sdl_renderer, sdl_texture, NULL, NULL);
+		SDL_RenderTexture(sdl_renderer, sdl_texture, NULL, NULL);
 		SDL_RenderPresent(sdl_renderer);
 	}
 }
@@ -390,11 +392,11 @@ boolVar	CSystem::KeyPressed(int key)
 //
 // WP: -
 {
-	const Uint8 *keyboard_state;
+	const bool *keyboard_state;
 
 	ProcessEvents();
 	keyboard_state = SDL_GetKeyboardState(NULL);
-	return (boolVar)(keyboard_state[SDL_GetScancodeFromKey((SDL_Keycode)key)] == SDL_PRESSED);
+	return (boolVar)(keyboard_state[SDL_GetScancodeFromKey((SDL_Keycode)key, NULL)] != 0);
 }
 
 //--------------------------------------------------------
@@ -481,7 +483,7 @@ void CSystem::ToggleFullscreen()
 {
 	static bool fullscreen = false;
 	fullscreen = !fullscreen;
-	SDL_SetWindowFullscreen(sdl_window, fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+	SDL_SetWindowFullscreen(sdl_window, fullscreen);
 	if (!fullscreen)
 		SDL_SetWindowPosition(sdl_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 }

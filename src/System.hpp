@@ -9,7 +9,11 @@
 #include "AmpHead.hpp"
 
 extern "C" {
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 }
 
 #ifndef INSTALL_DIR
@@ -31,10 +35,10 @@ enum {
 	kKeyRight = SDLK_RIGHT,
 	kKeyUp = SDLK_UP,
 	kKeyDown = SDLK_DOWN,
-	kKeyD = SDLK_d,
-	kKeyC = SDLK_c,
-	kKeyY = SDLK_y,
-	kKeyX = SDLK_x,
+	kKeyD = SDLK_D,
+	kKeyC = SDLK_C,
+	kKeyY = SDLK_Y,
+	kKeyX = SDLK_X,
 	kKeyScrLock = SDLK_SCROLLLOCK,
 	kKeyPrscreen = SDLK_NUMLOCKCLEAR,
 	kKeyEscape = SDLK_ESCAPE,

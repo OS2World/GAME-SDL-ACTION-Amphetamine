@@ -1,8 +1,10 @@
 SHELL=sh
 CXX=g++
+# SDL3 for OS/2 build tree
+SDL3DIR ?= ../../LIBs/LIB-SDL3
 CXXFLAGS=-O2 -Wall -Isrc -D__OS2__ -DINSTALL_DIR=\"data\" \
-         $(shell sdl2-config --cflags)
-LDFLAGS=-Zomf -Zhigh-mem -Zmap $(shell sdl2-config --libs) -lSDL2_mixer
+         -mstackrealign -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include
+LDFLAGS=-Zomf -Zhigh-mem -Zmap $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a
 
 TARGET=amph.exe
 
@@ -13,10 +15,18 @@ SRC=src/Appl.cpp src/Bullet.cpp src/Clut.cpp src/ConstVal.cpp src/Creeper.cpp \
     src/ShapeLd.cpp src/SndSys.cpp src/SoundList.cpp src/Surface.cpp \
     src/System.cpp src/Thing.cpp src/Weapon.cpp
 
-OBJ=$(SRC:.cpp=.o)
+OBJ=$(SRC:.cpp=.o) src/sdl3_mixer_compat.o
+
+all: $(TARGET) dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll .
 
 $(TARGET): $(OBJ) src/amphetamine.def
 	$(CXX) $(OBJ) -o $(TARGET) $(LDFLAGS) src/amphetamine.def
+
+src/sdl3_mixer_compat.o: src/sdl3_mixer_compat.c
+	gcc -O2 -mstackrealign -Isrc -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include -c $< -o $@
 
 src/%.o: src/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@

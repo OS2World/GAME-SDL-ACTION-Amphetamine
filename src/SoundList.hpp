@@ -2,7 +2,7 @@
 #define _AMPH_SOUND_LIST_
 
 extern "C" {
-#include <SDL2/SDL_mixer.h>
+#include "sdl3_mixer_compat.h"
 }
 
 class CSound
