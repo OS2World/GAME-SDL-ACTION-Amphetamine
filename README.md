@@ -1,5 +1,10 @@
 # Amphetamine for ArcaOS/OS2
 
+## 1.1r4 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 1.1r3 (SDL3)
 
 * **Alt+Enter** switches between full screen and window.
