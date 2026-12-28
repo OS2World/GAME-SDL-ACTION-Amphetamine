@@ -42,7 +42,8 @@ static bool SDLCALL FilterEvents(void *userdata, SDL_Event *event) {
                if (event->key.mod & (SDL_KMOD_LALT | SDL_KMOD_RALT)) {
                		switch (event->key.key) {
                		case SDLK_RETURN:
-               		    gSystem->ToggleFullscreen();
+               		    if (!event->key.repeat)
+               		        gSystem->ToggleFullscreen();
                		    break;
                		case (SDLK_S):
                		    gSystem->ScreenShot();
@@ -481,8 +482,8 @@ FILE	*CSystem::FindFile(const char *fname)
 
 void CSystem::ToggleFullscreen()
 {
-	static bool fullscreen = false;
-	fullscreen = !fullscreen;
+	/* ask the window: a remembered flag can get out of step with it */
+	bool fullscreen = !(SDL_GetWindowFlags(sdl_window) & SDL_WINDOW_FULLSCREEN);
 	SDL_SetWindowFullscreen(sdl_window, fullscreen);
 	if (!fullscreen)
 		SDL_SetWindowPosition(sdl_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
